@@ -1,0 +1,359 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>GoBus – Bus & Cab Booking</title>
+  <!-- ✅ Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body { background-color: #f8f9fa; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; }
+
+    /* Navbar */
+    .navbar { background: #ffffff; box-shadow: 0 2px 12px rgba(0,0,0,0.08); padding: 0.8rem 1rem; }
+    .navbar-brand { font-size: 1.8rem; font-weight: 700; color: #e53e3e !important; }
+    .nav-link { font-weight: 500; color: #333 !important; margin-left: 15px; }
+    .nav-link:hover { color: #e53e3e !important; }
+
+    /* Hero */
+    .hero-section {
+      position: relative;
+      height: 60vh;
+      background: url('{% static "images/c2.png" %}') center/cover no-repeat;
+      display: flex; align-items: center; justify-content: center;
+      text-align: center; color: #fff; flex-direction: column;
+    }
+    .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+    .hero-content { position: relative; z-index: 1; padding: 20px; }
+    .hero-content h1 { font-size: 2.4rem; font-weight: 800; margin-bottom: 20px; }
+
+    /* Search box */
+    .search-section { margin-top: -50px; position: relative; z-index: 2; }
+    .search-box {
+      background: #fff; border-radius: 20px; padding: 25px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 15px;
+    }
+    .btn-search {
+      background: linear-gradient(135deg,#ff4d4d,#ff0000);
+      color: #fff; font-weight: 600; padding: 12px 30px; border-radius: 50px;
+      border: none; transition: all 0.3s ease;
+    }
+    .btn-search:hover { background: linear-gradient(135deg,#e60000,#cc0000); transform: translateY(-2px); }
+
+    /* Bus cards */
+    .bus-card {
+      background: #fff; border-radius: 10px; padding: 15px;
+      margin-bottom: 20px; border-left: 5px solid #d32f2f;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+      display: flex; align-items: center; gap: 20px;
+    }
+    .bus-card img { width: 120px; height: 80px; object-fit: cover; border-radius: 8px; }
+    .bus-info h5 { color: #d32f2f; font-weight: 700; margin-bottom: 5px; }
+    .price { font-weight: 600; color: #d32f2f; font-size: 1.1rem; }
+
+    /* Captcha Modal */
+    .modal-content {
+      background-color: #0033a0; /* VRL blue */
+      border-radius: 15px;
+      padding: 20px;
+      color: white;
+    }
+    .modal-content h4 { color: #ffcc00; font-weight: bold; }
+    .captcha-img { border: 1px solid #ccc; margin: 10px 0; }
+    .refresh { cursor: pointer; color: yellow; margin-left: 10px; }
+    .btn-yellow {
+      background-color: #ffcc00;
+      color: black;
+      font-weight: bold;
+      border-radius: 20px;
+    }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg top-nav">
+  <div class="container-fluid">
+    <a class="navbar-brand" href="#">DOOR STEP DROP CAB SERVICES <span style="color:#fff;">TRAVELS</span></a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav ms-auto">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Popular Destinations</a></li>
+        <!-- Trigger Captcha Modal -->
+        <li class="nav-item">
+          <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#captchaModal">Sign in/Sign Up</a>
+        </li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<!-- Hero -->
+<section class="hero-section">
+  <div class="hero-overlay"></div>
+  <div class="hero-content">
+    <h1>Book Your Cab Anytime, Anywhere</h1>
+  </div>
+
+
+</section>
+
+<!-- Bus Results -->
+<div class="container results-container mt-4">
+  {% if buses %}
+    <div class="row gy-3">
+      {% for bus in buses %}
+        <div class="col-12">
+          <div class="bus-card">
+            <div class="bus-img">
+              {% if bus.cab_image %}
+                <img src="{{ bus.cab_image.url }}" alt="{{ bus.name }}">
+              {% else %}
+                <img src="{% static 'images/c1.png' %}" alt="Default image">
+              {% endif %}
+            </div>
+            <div class="bus-info flex-grow-1 ms-3">
+              <h5>{{ bus.name }}</h5>
+              <div>{{ bus.source }} → {{ bus.destination }}</div>
+              <div>Departure: {{ bus.departure_time }} | Arrival: {{ bus.arrival_time }}</div>
+              <div>Total Seats: {{ bus.total_seats }}</div>
+            </div>
+            <div class="text-end ms-auto">
+              <div class="price">₹{{ bus.total_seats }} onwards</div>
+              <button class="btn btn-danger mt-2">View seats</button>
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+</div>
+
+<!-- Footer -->
+<footer class="mt-5 p-3 text-center bg-light">
+  &copy; 2025 GoBus Template. All rights reserved.
+</footer>
+
+<!-- ✅ Captcha Modal -->
+<div class="modal fade" id="captchaModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content p-4">
+      <h4>Sign in to avail super discounts,<br>deals and rewards.</h4>
+      <form id="captchaForm" action="{% url 'validate_captcha' %}" method="POST">
+        {% csrf_token %}
+        <label>Mobile:</label>
+        <input type="text" name="phone" class="form-control mb-3" placeholder="+91" required>
+        <label>Email:</label>
+        <input type="text" name="email" class="form-control mb-3" required>
+        <div class="d-flex justify-content-center align-items-center">
+          <img id="captcha-img" src="{% url 'captcha_image' %}" class="captcha-img" alt="CAPTCHA">
+          <span class="refresh ms-2" onclick="reloadCaptcha()">&#x21bb;</span>
+        </div>
+        <input type="text" name="captcha" class="form-control mb-3" placeholder="Enter Captcha" required>
+        <button type="submit" id="captchaSubmitBtn" class="btn btn-warning w-100">Submit</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ OTP Modal -->
+<div class="modal fade" id="otpModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content" style="background:#0033a0;color:white;border-radius:15px;padding:20px;">
+      <h4 style="color:#ffcc00;font-weight:bold;">Sign in to avail exciting discounts and cashbacks!</h4>
+      <div class="text-white mb-3">+91 <span id="user-phone"></span></div>
+
+      <!-- OTP Inputs -->
+      <div class="d-flex justify-content-center gap-2 mb-3">
+        <input type="text" maxlength="1" class="otp-input form-control text-center">
+        <input type="text" maxlength="1" class="otp-input form-control text-center">
+        <input type="text" maxlength="1" class="otp-input form-control text-center">
+        <input type="text" maxlength="1" class="otp-input form-control text-center">
+      </div>
+
+      <button id="verifyOtpBtn" class="btn w-100" style="background:#ffcc00;color:black;font-weight:bold;border-radius:25px;">Verify OTP</button>
+
+      <div class="text-center mt-3">
+        <a href="#" id="resend-otp" class="text-warning">Resend OTP</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Final Form Modal -->
+<div class="modal fade" id="formModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content p-4" style="background:#0d2c8d; color:white; border-radius:20px;">
+      <h3 style="color:#ffcc00;">One more step!</h3>
+  <form id="detailsForm" method="POST" action="{% url 'save_user_details' %}">
+  {% csrf_token %}
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <input type="text" name="first_name" class="form-control" placeholder="First Name" required>
+    </div>
+    <div class="col-md-6 mb-3">
+      <input type="text" name="last_name" class="form-control" placeholder="Last Name" required>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <label>Gender:</label><br>
+      <input type="radio" name="gender" value="Male"> Male
+      <input type="radio" name="gender" value="Female"> Female
+    </div>
+    <div class="col-md-6 mb-3">
+      <input type="date" name="dob" class="form-control" required>
+    </div>
+  </div>
+  <div class="row">
+    <div class="col-md-6 mb-3">
+      <input type="email" name="email" class="form-control" placeholder="Email ID" required>
+    </div>
+    <div class="col-md-6 mb-3">
+      <input type="text" name="phone" class="form-control" placeholder="Phone" required>
+    </div>
+  </div>
+  <div class="form-check my-3">
+    <input type="checkbox" class="form-check-input" required>
+    <label class="form-check-label">I agree to the Terms & Privacy Policy</label>
+  </div>
+  <button type="submit" class="btn btn-warning w-100">Submit</button>
+</form>
+
+    </div>
+  </div>
+</div>
+
+<!-- ✅ Scripts -->
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+function reloadCaptcha() {
+  document.getElementById("captcha-img").src = "{% url 'captcha_image' %}?" + Date.now();
+}
+
+// ✅ Captcha Form Submit
+$(document).on("submit", "#captchaForm", function(e) {
+    e.preventDefault();
+    let $btn = $("#captchaSubmitBtn");
+    $btn.prop("disabled", true).text("Processing...");
+
+    $.ajax({
+        type: "POST",
+        url: "{% url 'validate_captcha' %}",
+        data: $(this).serialize(),
+        success: function(response) {
+            if(response.status === "success"){
+                Swal.fire("OTP Sent ✅", response.message, "success").then(() => {
+                    $("#captchaModal").modal("hide");
+                    let phone = $("input[name='phone']").val();
+                    $("#user-phone").text(phone);
+                    $("#otpModal").modal("show");
+                });
+            } else {
+                Swal.fire("Error ❌", response.message, "error");
+                reloadCaptcha();
+            }
+        },
+        complete: function(){
+            $btn.prop("disabled", false).text("Submit");
+        }
+    });
+});
+
+// ✅ OTP Verify
+$(document).on("click", "#verifyOtpBtn", function (e) {
+    e.preventDefault();
+    let otp = "";
+    $(".otp-input").each(function () { otp += $(this).val().trim(); });
+
+    if (otp.length < 4) {
+        Swal.fire("Enter OTP", "Please enter the 4-digit OTP", "warning");
+        return;
+    }
+
+    let $btn = $(this);
+    $btn.prop("disabled", true).text("Verifying...");
+
+    $.ajax({
+        type: "POST",
+        url: "{% url 'verify_otp' %}",
+        data: { otp: otp, csrfmiddlewaretoken: "{{ csrf_token }}" },
+        success: function (response) {
+            if (response.status === "success") {
+                Swal.fire("Success ✅", "OTP Verified Successfully!", "success").then(() => {
+                    $("#otpModal").modal("hide");
+                    $("#formModal").modal("show");
+                });
+            } else {
+                Swal.fire("Invalid OTP ❌", response.message || "Wrong OTP entered", "error");
+            }
+        },
+        error: function () {
+            Swal.fire("Oops...", "Server error. Please try again!", "error");
+        },
+        complete: function () {
+            $btn.prop("disabled", false).text("Verify OTP");
+        }
+    });
+});
+
+// ✅ Resend OTP
+$(document).on("click", "#resend-otp", function(e){
+    e.preventDefault();
+    $.ajax({
+        type: "POST",
+        url: "{% url 'resend_otp' %}",
+        data: { csrfmiddlewaretoken: "{{ csrf_token }}" },
+        success: function(response){
+            if(response.status === "success"){
+                Swal.fire("OTP Resent ✅", response.message, "success");
+            } else {
+                Swal.fire("Error ❌", response.message, "error");
+            }
+        }
+    });
+});
+</script>
+<script>
+    $(document).on("submit", "#detailsForm", function(e){
+        e.preventDefault();
+        $.ajax({
+            type: "POST",
+            url: "{% url 'save_user_details' %}",
+            data: $(this).serialize(),
+            success: function(response){
+                if(response.status === "success"){
+                    Swal.fire({
+                        title: "Success",
+                        text: response.message,
+                        icon: "success",
+                        confirmButtonText: "OK"
+                    }).then(() => {
+                        // Redirect after clicking OK
+                        window.location.href = response.redirect_url;
+                    });
+                } else {
+                    Swal.fire("Error", response.message, "error");
+                }
+            },
+            error: function(){
+                Swal.fire("Oops...", "Something went wrong!", "error");
+            }
+        });
+    });
+</script>
+</body>
+</html>

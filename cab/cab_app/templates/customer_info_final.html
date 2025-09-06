@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Customer Info – Vijayanand Travels</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #fff;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+    /* Header */
+    .navbar {
+      background: #000;
+    }
+    .navbar-brand {
+      color: #ffcc00 !important;
+      font-weight: bold;
+      font-size: 1.5rem;
+    }
+    .navbar-nav .nav-link {
+      color: #fff !important;
+      font-weight: 500;
+      margin: 0 6px;
+    }
+    .navbar-nav .nav-link:hover {
+      color: #ffcc00 !important;
+    }
+
+    /* Fare and Bus boxes */
+    .fare-box, .bus-box {
+      border: 1.8px solid #ddd;
+      border-radius: 12px;
+      padding: 20px;
+      background: #fff;
+    }
+    .fare-box h6, .bus-box h6 {
+      font-size: 0.95rem;
+      margin-bottom: 4px;
+    }
+    .fare-box .amount {
+      font-weight: 600;
+    }
+    .net-amount {
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+    .pay-btn {
+      background: #3b50f5;
+      color: #fff;
+      font-weight: 600;
+      border-radius: 25px;
+      padding: 8px 24px;
+      border: none;
+      transition: all 0.3s;
+    }
+    .pay-btn:hover {
+      background: #2c3abf;
+    }
+    .trip-header {
+      background: #ffcc00;
+      color: #000;
+      padding: 8px 18px;
+      border-radius: 6px;
+      font-weight: 600;
+      display: inline-block;
+      margin-bottom: 25px;
+    }
+    .ticket-fare {
+      font-weight: 700;
+      color: #3b50f5;
+      font-size: 1.1rem;
+      text-align: right;
+    }
+    .title-small {
+      color: #555;
+      font-size: 0.85rem;
+      margin-bottom: 2px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <nav class="navbar navbar-expand-lg">
+    <div class="container">
+      <a class="navbar-brand" href="#">DOOR STEP DROP CAB SERVICES</a>
+      <div class="collapse navbar-collapse justify-content-end">
+        <ul class="navbar-nav">
+          <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Popular Destinations</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">Modify</a></li>
+          <li class="nav-item"><a class="nav-link" href="#">My Account</a></li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main -->
+  <div class="container my-4">
+    <div class="d-flex align-items-center justify-content-between mb-3">
+    <h5 class="trip-header">
+  {{ passenger.source }} to {{ passenger.destination }}
+</h5>
+
+
+    </div>
+
+  <div class="row g-4">
+  <!-- Fare Details Box -->
+  <div class="col-md-6">
+    <div class="fare-box">
+      <div class="d-flex justify-content-between mb-2">
+        <h6>You’re Saving</h6>
+        <h6 class="amount">₹{{ passenger.amount }}</h6>
+      </div>
+      <div class="d-flex justify-content-between mb-2">
+        <h6>New Base Fare</h6>
+        <h6 class="amount">₹{{ passenger.price }}</h6>
+      </div>
+      <div class="d-flex justify-content-between mb-3">
+        <h6>Total Amount</h6>
+        <h6 class="amount">₹{{ passenger.total_price }}</h6>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="net-amount">Net Payable Amount</h6>
+        <h6 class="net-amount">Total INR {{ passenger.total_price }}</h6>
+      </div>
+      <p class="small text-muted mb-3">
+        By clicking on proceed, I agree that I have read and understood the TnCs and the Privacy Policy.
+      </p>
+    <button class="pay-btn" onclick="window.location.href='/payment_page/';">
+  Pay
+</button>
+
+    </div>
+  </div>
+
+  <!-- Bus Details Box -->
+  <div class="col-md-6">
+    <div class="bus-box">
+      <div class="d-flex justify-content-between mb-3">
+        <h6>CAB Type</h6>
+        <h6 class="fw-bold">{{ passenger.cab_type }}</h6>
+      </div>
+      <div class="row mb-3">
+        <div class="col-md-6">
+          <p class="title-small">Passenger</p>
+          <h6>{{ passenger.first_name }} {{ passenger.last_name }} ({{ passenger.gender }} {{ passenger.age }})</h6>
+        </div>
+        <div class="col-md-6">
+          <p class="title-small">Seat</p>
+          <h6>{{ passenger.seat }}</h6>
+        </div>
+      </div>
+      <hr>
+      <div class="d-flex justify-content-between">
+        <h6>Ticket Fare</h6>
+        <h6 class="ticket-fare">₹{{ passenger.total_price }}</h6>
+      </div>
+    </div>
+  </div>
+</div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

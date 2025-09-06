@@ -1,0 +1,360 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title> CABS </title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+body { background-color: #f8f9fa; }
+.navbar { background-color: #000; }
+.navbar-brand { color: #ffcc00 !important; font-weight: bold; font-size: 1.4rem; }
+.bus-card {
+  border: 1px solid #ddd; border-radius: 8px; padding: 15px;
+  margin-bottom: 15px; background: #fff;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.05); transition: transform .2s;
+}
+.bus-card:hover { transform: scale(1.02); }
+.price { font-size: 1.2rem; color: green; font-weight: bold; }
+.strike { text-decoration: line-through; color: #888; margin-left: 10px; font-size: 0.9rem; }
+
+.cab-layout { background:#e9ecef; padding:20px; border-radius:10px; box-shadow:0 0 5px rgba(0,0,0,0.1); display:inline-block; }
+.seat-row { display:flex; justify-content:center; margin-bottom:10px; }
+.seat {
+  width:50px; height:50px; margin:8px; border-radius:6px;
+  background:#28a745; color:#fff; display:flex; align-items:center; justify-content:center;
+  font-size:14px; cursor:pointer; transition:transform 0.2s; font-weight:bold; position:relative;
+}
+.seat:hover { transform:scale(1.1); }
+.seat.selected { background:#007bff; }
+.driver { background:#6c757d; cursor:default; }
+.driver:hover { transform:none; }
+.seat-label { text-align:center; margin-top:5px; font-size:0.9rem; font-weight:500; }
+.cab-image-container img { max-width: 100%; border-radius: 8px; box-shadow: 0 0 5px rgba(0,0,0,0.1); }
+.seat-image-wrapper { display:flex; justify-content:center; align-items:flex-start; gap:20px; flex-wrap:wrap; }
+@media (max-width: 768px){ .seat-image-wrapper { flex-direction:column; align-items:center; } }
+
+.seat-popup {
+  display:none; position:absolute; background:#ffeb3b;
+  border:2px solid #003399; border-radius:9px; padding:10px 12px;
+  width:180px; z-index:9999; font-size:14px; box-shadow:0 4px 8px rgba(0,0,0,0.2);
+}
+.seat-popup .title {
+  background:#003399; color:#fff; font-weight:bold;
+  padding:4px; margin:-10px -12px 8px -12px; border-radius:6px 6px 0 0; text-align:center;
+}
+.seat-popup .rate { font-size:16px; color:#003399; font-weight:bold; }
+</style>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+<script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark">
+  <div class="container">
+    <a class="navbar-brand" href="#">DOOR STEP DROP CAB SERVICES </a>
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navMenu">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+    <div class="collapse navbar-collapse justify-content-end" id="navMenu">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Popular Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Modify</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">My Account</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-4">
+  <!-- Search Section -->
+  <div class="hero bg-warning p-4 rounded text-center">
+    <h2 class="mb-3">Search for Cabs</h2>
+  <form method="get">
+  <div class="row g-3 justify-content-center">
+    <!-- Source -->
+    <div class="col-md-3">
+      <select name="source" id="sourceSelect" class="form-control">
+        <option value="">Select Source</option>
+        {% for src in sources %}
+          <option value="{{ src }}" {% if source_query == src %}selected{% endif %}>{{ src }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Destination -->
+    <div class="col-md-3">
+      <select name="destination" id="destinationSelect" class="form-control">
+        <option value="">Select Destination</option>
+        {% for dest in destinations %}
+          <option value="{{ dest }}" {% if destination_query == dest %}selected{% endif %}>{{ dest }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <!-- Date -->
+    <div class="col-md-3">
+      <input type="date" name="date" class="form-control" value="{{ travel_date }}">
+    </div>
+
+    <!-- Cab Type -->
+
+
+    <!-- Search Button -->
+    <div class="col-md-2">
+      <button type="submit" class="btn btn-primary w-100">Search</button>
+    </div>
+  </div>
+</form>
+
+  </div>
+
+  <div class="row mt-4">
+    <!-- Filters Sidebar -->
+    <div class="col-md-3">
+      <div class="filters bg-white p-3 rounded shadow-sm">
+        <h6 class="mb-3">Filters</h6>
+  <form method="get" class="p-3 bg-light rounded shadow-sm">
+
+  <!-- Departure Time -->
+ <div class="mb-3">
+  <label class="form-label fw-bold">Departure Time</label>
+  <select name="departure_time" class="form-select">
+    {% for dep in deparature_options %}
+      <option value="{{ dep }}" {% if departure_time_query == dep %}selected{% endif %}>
+        {{ dep }}
+      </option>
+    {% endfor %}
+  </select>
+</div>
+
+
+  <!-- Cab Type -->
+  <div class="row mb-3">
+    <div class="col-md-12">
+      <label class="form-label fw-bold">Cab Type</label>
+      <select name="cab_type" class="form-select">
+        <option value="">All Cab Types</option>
+        <option value="AC" {% if cab_type_query == "AC" %}selected{% endif %}>AC</option>
+        <option value="Non-AC" {% if cab_type_query == "Non-AC" %}selected{% endif %}>Non-AC</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Preserve previous search -->
+  <input type="hidden" name="source" value="{{ source_query }}">
+  <input type="hidden" name="destination" value="{{ destination_query }}">
+  <input type="hidden" name="date" value="{{ travel_date }}">
+
+  <!-- Apply Button -->
+  <div class="row">
+    <div class="col-md-12 text-center">
+      <button type="submit" class="btn btn-primary px-4">Apply Filters</button>
+    </div>
+  </div>
+
+</form>
+
+
+      </div>
+    </div>
+
+    <!-- Cabs List -->
+    <div class="col-md-9">
+      <h5 class="mb-3">{{ cabs.count }} Cabs Found</h5>
+      {% for cab in cabs %}
+      <div class="bus-card mb-3 p-2 border rounded">
+        <div class="row align-items-center">
+          <div class="col-md-3">
+            <h6 class="fw-bold">{{ cab.name }} ({{ cab.total_seats }})</h6>
+            <span class="badge bg-secondary">{{ cab.source }} → {{ cab.destination }}</span><br>
+            <small class="text-muted">{{ cab.cab_type }}</small>
+          </div>
+          <div class="col-md-2 text-center">
+            <p class="mb-0">Departure</p>
+            <h6>{{ cab.departure_time }}</h6>
+          </div>
+          <div class="col-md-2 text-center">
+            <p class="mb-0">Duration</p>
+            <h6 class="duration" data-departure="{{ cab.departure_time }}" data-arrival="{{ cab.arrival_time }}">Calculating...</h6>
+          </div>
+          <div class="col-md-2 text-center">
+            <p class="mb-0">Arrival</p>
+            <h6>{{ cab.arrival_time }}</h6>
+          </div>
+          <div class="col-md-3 text-end">
+            <span class="price">{{ cab.grand_prize }}</span>
+
+            <button class="btn btn-outline-primary btn-sm mt-2" data-bs-toggle="collapse" data-bs-target="#seats{{ cab.id }}">View Seats</button>
+          </div>
+        </div>
+
+        <!-- Seats Section -->
+        <div class="collapse mt-3" id="seats{{ cab.id }}">
+          <div class="card card-body">
+            <h6 class="mb-3 text-center">Select Seats in {{ cab.name }}</h6>
+            <div class="seat-image-wrapper d-flex">
+              {% if cab.cab_image %}
+              <div class="cab-image-container me-3" style="flex:1; max-width:200px;">
+                <img src="{{ cab.cab_image.url }}" alt="{{ cab.name }}" class="img-fluid rounded">
+              </div>
+              {% endif %}
+              <div class="cab-layout" style="flex:2;">
+                <div class="seat-label fw-bold">Front Row</div>
+                <div class="seat-row mb-2">
+                  <div class="seat" data-seat="F1" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.f1_amount }}" data-gst="{{ cab.f1_gst }}" data-price="{{ cab.f1_price }}">F1</div>
+                  <div class="seat driver">D</div>
+                </div>
+                {% if cab.total_seats > 4 %}
+                <div class="seat-label fw-bold">Middle Row</div>
+                <div class="seat-row mb-2">
+                  <div class="seat" data-seat="M1" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.m1_amount }}" data-gst="{{ cab.m1_gst }}" data-price="{{ cab.m1_price }}">M1</div>
+                  <div class="seat" data-seat="M2" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.m2_amount }}" data-gst="{{ cab.m2_gst }}" data-price="{{ cab.m2_price }}">M2</div>
+                  <div class="seat" data-seat="M3" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.m3_amount }}" data-gst="{{ cab.m3_gst }}" data-price="{{ cab.m3_price }}">M3</div>
+                </div>
+                {% endif %}
+                <div class="seat-label fw-bold">Back Row</div>
+                <div class="seat-row">
+                  <div class="seat" data-seat="L1" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.l1_amount }}" data-gst="{{ cab.l1_gst }}" data-price="{{ cab.l1_price }}">L1</div>
+                  <div class="seat" data-seat="L2" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.l2_amount }}" data-gst="{{ cab.l2_gst }}" data-price="{{ cab.l2_price }}">L2</div>
+                  <div class="seat" data-seat="L3" data-cabtype="{{ cab.cab_type }}" data-amount="{{ cab.l3_amount }}" data-gst="{{ cab.l3_gst }}" data-price="{{ cab.l3_price }}">L3</div>
+                </div>
+              </div>
+            </div>
+            <p class="mt-3 text-center">Selected seats: <span id="selected-seats-{{ cab.id }}"></span></p>
+            <div class="text-end mt-3">
+              <button class="btn btn-success d-none" id="continue-btn-{{ cab.id }}" onclick="goToPassengerInfo({{ cab.id }})">Next</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+</div>
+
+<script>
+  // Update selected cab types instantly
+  const checkboxes = document.querySelectorAll('input[name="cab_type"]');
+  const display = document.getElementById('selectedCabs');
+
+  checkboxes.forEach(cb => {
+    cb.addEventListener('change', () => {
+      let selected = Array.from(checkboxes)
+        .filter(c => c.checked)
+        .map(c => c.value);
+      display.textContent = selected.length ? selected.join(', ') : 'None';
+    });
+  });
+</script>
+
+
+<div id="seat-popup" class="seat-popup">
+  <h6 class="title">Seat Details</h6>
+  <p><strong>Seat No:</strong> <span id="popup-seatno"></span></p>
+  <p><strong>Seat Type:</strong> <span id="popup-seattype"></span></p>
+  <p><strong>Base Fare:</strong> ₹<span id="popup-basefare"></span></p>
+  <p><strong>GST/Discount:</strong> ₹<span id="popup-gst"></span></p>
+  <p><strong>Net Fare:</strong> ₹<span id="popup-netfare"></span></p>
+  <hr>
+  <p class="rate"><strong>Seat Rate:</strong> ₹<span id="popup-rate"></span></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+$(document).ready(function(){
+  $('#sourceSelect').select2({ placeholder:"Select Source",allowClear:true,width:'100%' });
+  $('#destinationSelect').select2({ placeholder:"Select Destination",allowClear:true,width:'100%' });
+});
+
+const selectedSeats = {};
+document.addEventListener("DOMContentLoaded", function() {
+  // calculate duration
+  document.querySelectorAll('.duration').forEach(function(el){
+    let dep = el.dataset.departure, arr = el.dataset.arrival;
+    if(dep && arr){
+      let d = dep.split(':'), a = arr.split(':');
+      let dh = parseInt(d[0]), dm = parseInt(d[1]);
+      let ah = parseInt(a[0]), am = parseInt(a[1]);
+      let now = new Date();
+      let depDate = new Date(now.getFullYear(),now.getMonth(),now.getDate(),dh,dm,0);
+      let arrDate = new Date(now.getFullYear(),now.getMonth(),now.getDate(),ah,am,0);
+      if(arrDate < depDate) arrDate.setDate(arrDate.getDate()+1);
+      let diff = arrDate - depDate;
+      let mins = Math.floor(diff/60000);
+      let h = Math.floor(mins/60), m = mins%60;
+      el.textContent = h+'h '+m+'m';
+    } else {
+      el.textContent = 'N/A';
+    }
+  });
+
+  document.querySelectorAll('.seat').forEach(seat=>{
+    if(!seat.classList.contains('driver')){
+      seat.addEventListener('click',function(e){
+        const cabId = this.closest('.collapse').id.replace('seats','');
+        const seatName = this.dataset.seat;
+        const amount = this.dataset.amount;
+        const gst = this.dataset.gst;
+        const price = this.dataset.price;
+
+        if(!selectedSeats[cabId]) selectedSeats[cabId] = [];
+        const idx = selectedSeats[cabId].findIndex(s=>s.seatName===seatName);
+        if(idx>=0){
+          selectedSeats[cabId].splice(idx,1);
+          this.classList.remove('selected');
+        }else{
+          selectedSeats[cabId].push({seatName,amount,gst,price});
+          this.classList.add('selected');
+        }
+
+        document.getElementById(`selected-seats-${cabId}`).textContent =
+          selectedSeats[cabId].map(s=>s.seatName).join(', ');
+
+        const btn = document.getElementById(`continue-btn-${cabId}`);
+        if(selectedSeats[cabId].length>0) btn.classList.remove('d-none');
+        else btn.classList.add('d-none');
+
+        // show popup
+        const popup = document.getElementById('seat-popup');
+        document.getElementById('popup-seatno').textContent=seatName;
+        document.getElementById('popup-seattype').textContent=this.dataset.cabtype||'';
+        document.getElementById('popup-basefare').textContent=amount||'0';
+        document.getElementById('popup-gst').textContent=gst||'0';
+        document.getElementById('popup-netfare').textContent=price||'0';
+        document.getElementById('popup-rate').textContent=price||'0';
+        const rect=this.getBoundingClientRect();
+        popup.style.top=(rect.top+window.scrollY-10)+'px';
+        popup.style.left=(rect.left+window.scrollX+60)+'px';
+        popup.style.display='block';
+        e.stopPropagation();
+      });
+    }
+  });
+
+  document.addEventListener('click',function(e){
+    if(!e.target.classList.contains('seat')){
+      document.getElementById('seat-popup').style.display='none';
+    }
+  });
+});
+
+function goToPassengerInfo(cabId){
+  const seats = selectedSeats[cabId] || [];
+  if(seats.length===0){ alert('Please select at least one seat!'); return; }
+  const seatNames = seats.map(s=>s.seatName).join(',');
+  const prices = seats.map(s=>s.price).join(',');
+  const gsts = seats.map(s=>s.gst).join(',');
+  const amounts = seats.map(s=>s.amount).join(',');
+  const url = `/passenger_info?cab_id=${cabId}&seats=${encodeURIComponent(seatNames)}&prices=${encodeURIComponent(prices)}&gsts=${encodeURIComponent(gsts)}&amounts=${encodeURIComponent(amounts)}`;
+  window.location.href = url;
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,17 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Book Seat</title>
+</head>
+<body>
+    <h2>Book seat on {{ bus.name }} ({{ bus.source }} to {{ bus.destination }})</h2>
+    {% if error %}<p style="color:red">{{ error }}</p>{% endif %}
+    <form method="post">
+        {% csrf_token %}
+        Name: <input type="text" name="name" required><br>
+        Seats: <input type="number" name="seats" min="1" max="{{ bus.seats_available }}" required><br>
+        <input type="submit" value="Book">
+    </form>
+    <a href="{% url 'home' %}">Back to Home</a>
+</body>
+</html>

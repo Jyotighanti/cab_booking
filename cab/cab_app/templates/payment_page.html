@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Complete your payment</title>
+  <!-- ✅ Bootstrap CSS -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    body {
+      background: #f8f9fa;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+    header {
+      background: #000;
+      color: #fff;
+      padding: 15px 30px;
+      font-size: 24px;
+      font-weight: bold;
+      letter-spacing: 1px;
+    }
+    .amount-bar {
+      background: #fff;
+      padding: 10px 30px;
+      text-align: right;
+      font-weight: 600;
+      font-size: 20px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+    .payment-container {
+      background: #fff;
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 30px auto;
+      max-width: 1000px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.08);
+    }
+    .sidebar {
+      background: #f1f1f1;
+      height: 100%;
+      border-right: 1px solid #ddd;
+    }
+    .sidebar ul {
+      list-style: none;
+      padding: 0;
+      margin: 0;
+    }
+    .sidebar li {
+      padding: 15px 20px;
+      font-size: 16px;
+      cursor: pointer;
+      border-bottom: 1px solid #e0e0e0;
+      transition: background 0.3s ease;
+    }
+    .sidebar li:hover {
+      background: #e9ecef;
+    }
+    .sidebar li.active {
+      background: #fff;
+      font-weight: 600;
+      border-left: 4px solid #ffc107;
+    }
+    .content {
+      padding: 30px;
+    }
+    .content h2 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 15px;
+    }
+    .content p {
+      color: #555;
+      font-size: 15px;
+    }
+    .qr-block {
+      text-align: center;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      padding: 20px;
+      background: #fafafa;
+      transition: box-shadow 0.3s ease;
+    }
+    .qr-block:hover {
+      box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+    }
+    .qr-block img {
+      width: 180px;
+      height: 180px;
+      margin-bottom: 15px;
+    }
+    .input-block {
+      margin-top: 20px;
+    }
+    .btn-custom {
+      background: #ffc107;
+      border: none;
+      color: #000;
+      font-weight: 600;
+      padding: 10px 25px;
+      border-radius: 6px;
+      transition: background 0.3s ease;
+    }
+    .btn-custom:hover {
+      background: #e0a800;
+      color: #fff;
+    }
+  </style>
+</head>
+<body>
+  <!-- Header -->
+  <header>CABS</header>
+
+  <!-- Amount Bar -->
+  <div class="amount-bar">
+    Amount ₹480
+  </div>
+
+  <!-- Main Container -->
+  <div class="payment-container row g-0">
+    <!-- Sidebar -->
+    <div class="col-md-3 sidebar">
+      <ul>
+        <li class="active">💳 UPI</li>
+        <li>➕ Add New Card</li>
+        <li>🏦 Netbanking</li>
+      </ul>
+    </div>
+
+    <!-- Content -->
+    <div class="col-md-9 content">
+      <h2>Pay by any UPI app</h2>
+      <p>Scan the QR using any UPI app on your mobile phone like PhonePe, Paytm, GooglePay, BHIM, etc.</p>
+
+      <div class="row mt-4">
+        <!-- QR Section -->
+        <div class="col-md-6 mb-4">
+          <div class="qr-block">
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=180x180&data=upi://pay?pa=example@upi" alt="QR Code">
+            <button class="btn btn-custom mt-2">Generate QR Code</button>
+          </div>
+        </div>
+
+        <!-- Input Section -->
+        <div class="col-md-6">
+          <div class="input-block">
+            <label for="upi" class="form-label">Or enter UPI ID</label>
+            <input type="text" class="form-control mb-3" id="upi" placeholder="Enter UPI ID">
+            <button class="btn btn-custom w-100">VERIFY AND PAY</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pay Button -->
+      <div class="text-center mt-5">
+        <button class="btn btn-success btn-lg px-5" onclick="window.location.href='/payment_page/';">
+          Pay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ✅ Bootstrap JS (optional for dropdowns, etc.) -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

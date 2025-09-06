@@ -1,0 +1,211 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Passenger Info – VRL Travels</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>
+    body { background:#fff; font-family: 'Segoe UI', sans-serif; }
+    .section-box {
+      border:2px solid #2d3b8f; border-radius:8px; padding:20px; margin-bottom:25px;
+      background:#fdfdfd;
+    }
+    .section-title {
+      font-weight:600; font-size:1rem; margin-bottom:10px; color:#2d3b8f;
+    }
+    .amenity-btn {
+      border:1px solid #2d3b8f; border-radius:20px; padding:5px 12px; margin:3px;
+      font-size:0.85rem; background:#fff; color:#2d3b8f; display:inline-block;
+    }
+    .amenity-btn:hover { background:#2d3b8f; color:#fff; }
+    .total-amount {
+      font-size:1rem; font-weight:600; color:#000; margin-top:20px;
+    }
+    .proceed-btn {
+      background:#2d3b8f; color:#fff; border-radius:6px; padding:10px 30px;
+      font-size:1rem; border:none; margin-top:15px;
+    }
+    .proceed-btn:hover { background:#1e2866; }
+  </style>
+</head>
+<body>
+<nav class="navbar navbar-expand-lg navbar-dark" style="background:#000;">
+  <div class="container">
+    <a class="navbar-brand fw-bold" style="color:#ffcc00;" href="#">DOOR STEP DROP CAB SERVICES </a>
+    <div class="collapse navbar-collapse justify-content-end">
+      <ul class="navbar-nav">
+        <li class="nav-item"><a class="nav-link" href="#">Home</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">About</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Contact</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Popular Destinations</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">Modify</a></li>
+        <li class="nav-item"><a class="nav-link" href="#">My Account</a></li>
+      </ul>
+    </div>
+  </div>
+</nav>
+
+<div class="container my-4">
+<form method="post">
+  {% csrf_token %}
+{% if cab %}
+  <input type="hidden" name="source" value="{{ cab.source }}">
+  <input type="hidden" name="destination" value="{{ cab.destination }}">
+  <input type="hidden" name="cab_type" value="{{ cab.cab_type }}">
+  <h5 class="trip-header">{{ cab.source }} to {{ cab.destination }} ({{ cab.cab_type }})</h5>
+{% endif %}
+  <!-- Contact Details -->
+  <div class="section-box">
+    <div class="section-title">Contact Details</div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <input type="email" class="form-control" name="contact_email" placeholder="Email Id" required>
+      </div>
+      <div class="col-md-6">
+        <input type="tel" class="form-control" name="contact_phone" placeholder="Phone" required>
+      </div>
+      <div class="col-12 mt-2">
+        <div class="form-check">
+          <input class="form-check-input" type="checkbox" id="whatsapp">
+          <label class="form-check-label" for="whatsapp">
+            Send Booking details and updates on Whatsapp Number
+          </label>
+        </div>
+      </div>
+    </div>
+  </div>
+ <input type="hidden" name="source" value="{{ cab.source }}">
+    <input type="hidden" name="destination" value="{{ cab.destination }}">
+  <!-- Selected Cab -->
+  <div class="section-box">
+    {% if cab %}
+      <div class="section-title">{{ cab.source }} → {{ cab.destination }}</div>
+    {% endif %}
+  </div>
+
+  <!-- Passenger Details -->
+  <p class="mb-2 fw-bold">Passenger Details</p>
+  <div class="section-box">
+    {% for seat in seat_details %}
+    <div class="row g-3 mb-3 border-bottom pb-3">
+      <div class="col-md-12">
+        <h6 class="fw-bold">Passenger {{ forloop.counter }} (Seat: {{ seat.seat }})</h6>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">First Name</label>
+        <input type="text" class="form-control" name="first_name_{{ forloop.counter }}" required>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Last Name</label>
+        <input type="text" class="form-control" name="last_name_{{ forloop.counter }}" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Gender</label>
+        <div class="d-flex align-items-center gap-3">
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="gender_{{ forloop.counter }}" value="Male" required>
+            <label class="form-check-label">Male</label>
+          </div>
+          <div class="form-check">
+            <input class="form-check-input" type="radio" name="gender_{{ forloop.counter }}" value="Female" required>
+            <label class="form-check-label">Female</label>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Age</label>
+        <input type="number" class="form-control" name="age_{{ forloop.counter }}" min="1" required>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Seat</label>
+        <input type="text" class="form-control" name="seat_{{ forloop.counter }}" value="{{ seat.seat }}" readonly>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Amount</label>
+        <input type="text" class="form-control" name="amount_{{ forloop.counter }}" value="{{ seat.amount }}" readonly>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">GST</label>
+        <input type="text" class="form-control" name="gstseat_{{ forloop.counter }}" value="{{ seat.gst }}" readonly>
+      </div>
+      <div class="col-md-4">
+        <label class="form-label">Price</label>
+        <input type="text" class="form-control" name="price_{{ forloop.counter }}" value="{{ seat.price }}" readonly>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <!-- GST Details -->
+  <div class="section-box">
+    <div class="form-check">
+      <input class="form-check-input" type="checkbox" id="gst">
+      <label class="form-check-label" for="gst">GST Details</label>
+    </div>
+    <div id="gst-details" class="mt-3" style="display:none;">
+      <div class="row g-3">
+        <div class="col-md-4">
+          <label class="form-label">GST Registration Number</label>
+          <input type="text" class="form-control" name="gst_number">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">GST State</label>
+          <select class="form-select" name="gst_state">
+            <option value="">Select State Name</option>
+            <option value="Karnataka">Karnataka</option>
+            <option value="Maharashtra">Maharashtra</option>
+            <option value="Tamil Nadu">Tamil Nadu</option>
+          </select>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">GST Company</label>
+          <input type="text" class="form-control" name="gst_company">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Amenities -->
+  <div class="section-box">
+    <div class="section-title">Check Out Our Cab Amenities</div>
+    <div class="d-flex justify-content-between flex-wrap">
+      <div>
+        <span class="amenity-btn">Air Conditioning</span>
+        <span class="amenity-btn">Comfortable Seats</span>
+        <span class="amenity-btn">Music System</span>
+        <span class="amenity-btn">Bottle Holder</span>
+        <span class="amenity-btn">Mobile Charging Point</span>
+      </div>
+      <div>
+        <img src="https://cdn-icons-png.flaticon.com/512/296/296216.png" alt="Cab" style="width:120px;">
+      </div>
+    </div>
+  </div>
+
+  <hr>
+
+  <!-- Total & Proceed -->
+  <div class="text-end">
+    <div class="total-amount mb-2">
+      Total INR:
+      <input type="text" class="form-control d-inline-block w-auto ms-2" name="total_price" value="{{ total_price }}" readonly>
+    </div>
+    <p class="small text-muted">
+      By clicking on proceed, I agree that I have read and understood the T&amp;Cs and Privacy Policy.
+    </p>
+    <button type="submit" class="proceed-btn">Proceed</button>
+  </div>
+
+</form>
+</div>
+
+<script>
+  document.getElementById('gst').addEventListener('change', function() {
+    document.getElementById('gst-details').style.display = this.checked ? 'block' : 'none';
+  });
+</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Booking List</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="p-4 bg-light">
+
+  <div class="container">
+    <h2 class="mb-4">📋 Booking List</h2>
+
+    <a href="{% url 'home' %}" class="btn btn-secondary mb-3">⬅ Back to Home</a>
+
+    <table class="table table-bordered table-hover table-striped">
+      <thead class="table-dark">
+        <tr>
+          <th>#</th>
+          <th>CAB Name</th>
+          <th>Source</th>
+          <th>Destination</th>
+          <th>Passenger Name</th>
+          <th>Passenger Mobile</th>
+          <th>Seats Booked</th>
+          <th>Booking Date</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for booking in bookings %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ booking.bus.name }}</td>
+            <td>{{ booking.bus.source }}</td>
+            <td>{{ booking.bus.destination }}</td>
+            <td>{{ booking.passenger_name }}</td>
+            <td>{{ booking.passenger_mobile }}</td>
+            <td>{{ booking.seats_booked }}</td>
+            <td>{{ booking.booking_date|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr>
+            <td colspan="8" class="text-center">No bookings found.</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+</body>
+</html>
